@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Entornos virtuales
+venv/
+.venv/
+env/
+
+# Grafo descargado (pesa mucho para GitHub: compártanlo por Drive)
+datos/grafo_proyectado.graphml
+
+# Caché de OSMnx (se crea sola al descargar)
+cache/
+
+# Sistema / editores
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

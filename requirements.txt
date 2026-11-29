@@ -1,0 +1,7 @@
+osmnx>=2.0
+geopy
+scipy
+shapely>=2.0
+matplotlib
+pyproj
+simpleai
