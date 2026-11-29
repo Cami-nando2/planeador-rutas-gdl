@@ -1,14 +1,3 @@
-"""
-Interfaz gráfica (puntos extra del examen).
-
-Modo "Ruta":        clic 1 = origen, clic 2 = destino -> traza la ruta con el algoritmo elegido.
-Modo "Emergencia":  clic en cualquier punto -> resalta su región de Voronoi y traza la ruta
-                    al hospital que le corresponde.
-Botón "Voronoi":    muestra u oculta las áreas de influencia.
-Botón "Limpiar":    borra lo dibujado.
-
-Correr:  python interfaz.py
-"""
 import time
 import matplotlib.pyplot as plt
 from matplotlib.widgets import Button, RadioButtons
@@ -57,7 +46,6 @@ class App:
         self._mensaje('Clic en el mapa para elegir el ORIGEN.')
         self.fig.canvas.mpl_connect('button_press_event', self._clic)
 
-    # ---------- dibujo ----------
     def _dibujar_voronoi(self):
         self.capa_voronoi = dibujar_regiones(self.ax, self.srv, alfa=0.25)
 
@@ -88,7 +76,6 @@ class App:
         self.info.set_text(texto)
         self.fig.canvas.draw_idle()
 
-    # ---------- eventos ----------
     def _cambiar_modo(self, etiqueta):
         self.modo = etiqueta
         self._limpiar()

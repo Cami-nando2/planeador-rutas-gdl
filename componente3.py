@@ -1,22 +1,10 @@
-"""
-Componente 3: servicio de emergencias.
-
-1. Localiza hospitales y centros de salud en el mapa y le asigna a cada uno su vértice más cercano.
-2. Hace la partición de Voronoi del mapa: cada región es el área de influencia de un hospital.
-3. Dada una ubicación, busca en qué región de Voronoi cae, toma ese hospital y traza la ruta.
-
-Evaluación: para las 20 ubicaciones de prueba se compara el hospital de Voronoi (más cercano
-en línea recta) contra el hospital realmente más cercano por calle.
-
-Resultados: resultados/componente3_emergencias.csv, componente3_resumen.txt y figuras .png
-"""
 import csv
-import heapq
 import math
 import os
 import time
 
 import osmnx as ox
+from simpleai.search import SearchProblem, uniform_cost
 from shapely.geometry import MultiPoint, Point
 from shapely.ops import voronoi_diagram
 
@@ -27,14 +15,12 @@ from localizador import Localizador
 from planeador import ruta, ALGORITMO_POR_DEFECTO, ORIGEN
 from ubicaciones import obtener_ubicaciones
 
-# Qué cuenta como servicio de salud en OpenStreetMap.
-# Las instrucciones piden "hospitales y centros de salud" -> hospital + clinic.
+
 TIPOS_SALUD = ['hospital', 'clinic']
 ARCHIVO_HOSP = os.path.join(DATOS, 'hospitales.csv')
 
 
 def obtener_hospitales(G):
-    """Lista de dicts {nombre, tipo, x, y}. Se descarga una vez y se guarda en datos/hospitales.csv."""
     if not os.path.exists(ARCHIVO_HOSP):
         print('Descargando hospitales de OpenStreetMap (solo la primera vez)...')
         centro = ox.geocode(LUGAR)
@@ -44,7 +30,7 @@ def obtener_hospitales(G):
             w = csv.writer(f)
             w.writerow(['nombre', 'tipo', 'x', 'y'])
             for _, fila in gdf.iterrows():
-                c = fila.geometry.centroid           # los edificios son polígonos -> su centro
+                c = fila.geometry.centroid
                 nombre = fila.get('name')
                 if not isinstance(nombre, str) or not nombre.strip():
                     nombre = 'Sin nombre'
@@ -54,21 +40,30 @@ def obtener_hospitales(G):
                 for r in csv.DictReader(f)]
 
 
-def distancias_desde(G, origen):
-    """Dijkstra propio desde un origen: metros por calle hasta todos los nodos alcanzables.
-    Solo se usa para EVALUAR si el hospital de Voronoi es también el más cercano por calle."""
-    dist = {origen: 0.0}
-    frontera = [(0.0, origen)]
-    while frontera:
-        d, n = heapq.heappop(frontera)
-        if d > dist[n]:
-            continue
-        for s in G.successors(n):
-            nd = d + peso(G, n, s)
-            if nd < dist.get(s, math.inf):
-                dist[s] = nd
-                heapq.heappush(frontera, (nd, s))
-    return dist
+class ProblemaHospitalCercano(SearchProblem):
+    def __init__(self, G, origen, nodos_hospital):
+        self.G = G
+        self.metas = set(nodos_hospital)
+        super().__init__(initial_state=origen)
+
+    def actions(self, s):
+        return list(self.G.successors(s))
+
+    def result(self, s, a):
+        return a
+
+    def is_goal(self, s):
+        return s in self.metas
+
+    def cost(self, s, a, s2):
+        return peso(self.G, s, s2)
+
+
+def hospital_mas_cercano_por_calle(G, origen, nodos_hospital):
+    r = uniform_cost(ProblemaHospitalCercano(G, origen, nodos_hospital), graph_search=True)
+    if not r:
+        return None, math.inf
+    return r.state, r.cost
 
 
 class ServicioEmergencias:
@@ -76,7 +71,6 @@ class ServicioEmergencias:
         self.G = G
         self.loc = localizador or Localizador(G)
 
-        # 1. Hospitales -> vértice más cercano. Si dos caen en el mismo vértice, queda uno.
         vistos = set()
         self.hospitales = []
         for h in obtener_hospitales(G):
@@ -89,7 +83,6 @@ class ServicioEmergencias:
         if len(self.hospitales) < 2:
             raise RuntimeError('Se necesitan al menos 2 hospitales para hacer Voronoi.')
 
-        # 2. Partición de Voronoi recortada al área del mapa.
         t0 = time.perf_counter()
         self.area = MultiPoint([(d['x'], d['y']) for _, d in G.nodes(data=True)]).convex_hull
         sitios = MultiPoint([(h['x'], h['y']) for h in self.hospitales])
@@ -102,16 +95,14 @@ class ServicioEmergencias:
                     break
         self.t_voronoi = time.perf_counter() - t0
 
-        # Árbol KD de hospitales, solo para VERIFICAR que Voronoi da el hospital más cercano.
         self.kd_hosp = construir([(h['x'], h['y'], i) for i, h in enumerate(self.hospitales)])
 
     def hospital_de(self, x, y):
-        """Índice del hospital cuya región de Voronoi contiene el punto (x, y)."""
         p = Point(x, y)
         for i, reg in enumerate(self.regiones):
             if reg is not None and reg.covers(p):
                 return i
-        return mas_cercano(self.kd_hosp, (x, y))[0][2]    # fuera del mapa: el más cercano
+        return mas_cercano(self.kd_hosp, (x, y))[0][2]
 
     def emergencia_xy(self, x, y, algoritmo=None):
         algoritmo = algoritmo or ALGORITMO_POR_DEFECTO
@@ -128,8 +119,6 @@ class ServicioEmergencias:
         return self.emergencia_xy(*latlon_a_plano(self.G, lat, lon), algoritmo=algoritmo)
 
 
-# ---------- Figuras ----------
-
 def dibujar_calles(ax, G):
     aristas = ox.graph_to_gdfs(G, nodes=False)
     aristas.plot(ax=ax, linewidth=0.3, color='#9a9a9a', zorder=1)
@@ -138,7 +127,6 @@ def dibujar_calles(ax, G):
 
 
 def dibujar_regiones(ax, servicio, alfa=0.35):
-    """Dibuja las regiones de Voronoi y los hospitales. Regresa la lista de elementos dibujados."""
     import matplotlib.pyplot as plt
     cmap = plt.get_cmap('tab20')
     elementos = []
@@ -184,17 +172,16 @@ def main():
     for nombre, lat, lon in obtener_ubicaciones(G):
         x, y = latlon_a_plano(G, lat, lon)
         r = srv.emergencia_xy(x, y)
-        # Verificación 1: Voronoi == hospital más cercano en línea recta
+
         i_recta = mas_cercano(srv.kd_hosp, (x, y))[0][2]
-        # Verificación 2: ¿cuál es el más cercano por CALLE?
-        d = distancias_desde(G, r['origen'])
-        por_calle = [(d.get(h['nodo'], math.inf), j) for j, h in enumerate(srv.hospitales)]
-        d_min, j_min = min(por_calle)
+
+        nodo_min, d_min = hospital_mas_cercano_por_calle(G, r['origen'], [h['nodo'] for h in srv.hospitales])
+        j_min = next((j for j, h in enumerate(srv.hospitales) if h['nodo'] == nodo_min), None)
         filas.append([nombre, r['hospital'], round(r['metros'], 1), round(r['t_ruta_s'] * 1000, 2),
                       'sí' if r['indice_hospital'] == i_recta else 'NO',
-                      srv.hospitales[j_min]['nombre'], round(d_min, 1),
+                      srv.hospitales[j_min]['nombre'] if j_min is not None else 'Sin ruta', round(d_min, 1),
                       'sí' if j_min == r['indice_hospital'] else 'no',
-                      round(r['metros'] - d_min, 1)])
+                      round(r['metros'] - d_min, 1) if d_min != math.inf else 0.0])
 
     with open(os.path.join(RESULTADOS, 'componente3_emergencias.csv'), 'w', newline='', encoding='utf-8') as f:
         w = csv.writer(f)
@@ -220,7 +207,6 @@ def main():
         f.write(resumen)
     print(resumen)
 
-    # Figura 1: partición de Voronoi
     fig, ax = plt.subplots(figsize=(10, 10))
     dibujar_base(ax, G, srv)
     ax.set_title('Áreas de influencia de hospitales y centros de salud (Voronoi)')
@@ -228,7 +214,6 @@ def main():
     fig.savefig(os.path.join(RESULTADOS, 'voronoi_hospitales.png'), dpi=200, bbox_inches='tight')
     plt.close(fig)
 
-    # Figura 2: ejemplo de emergencia (primera ubicación)
     nombre, lat, lon = obtener_ubicaciones(G)[0]
     x, y = latlon_a_plano(G, lat, lon)
     r = srv.emergencia_xy(x, y)
@@ -244,5 +229,23 @@ def main():
     print('Figuras guardadas en resultados/')
 
 
+def consulta(lat, lon):
+    G = obtener_grafo()
+    srv = ServicioEmergencias(G)
+    r = srv.emergencia(lat, lon)
+    print(f'Ubicación: ({lat}, {lon})')
+    print(f'Hospital asignado (región de Voronoi): {r["hospital"]}')
+    if r['ruta']:
+        print(f'Ruta: {len(r["ruta"])} vértices, {r["metros"] / 1000:.2f} km, '
+              f'calculada en {r["t_ruta_s"] * 1000:.1f} ms')
+        print('Vértices:', ' -> '.join(map(str, r['ruta'])))
+    else:
+        print('No se encontró ruta por calle hacia ese hospital.')
+
+
 if __name__ == '__main__':
-    main()
+    import sys
+    if len(sys.argv) == 3:
+        consulta(float(sys.argv[1]), float(sys.argv[2]))
+    else:
+        main()

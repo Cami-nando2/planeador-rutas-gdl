@@ -1,13 +1,3 @@
-"""
-Componente 1: búsqueda optimizada de vértices con árbol KD.
-
-1. Construye el árbol KD con todos los vértices y mide cuánto tarda.
-2. Para 20 ubicaciones (lat, lon) busca el vértice más cercano con el árbol
-   y con búsqueda exhaustiva, y compara tiempos.
-3. Verifica que los dos métodos encuentren el mismo vértice.
-
-Resultados: resultados/componente1_busquedas.csv y resultados/componente1_resumen.txt
-"""
 import csv
 import os
 import time
@@ -16,14 +6,14 @@ from localizador import Localizador
 from kdtree import mas_cercano, exhaustiva
 from ubicaciones import obtener_ubicaciones
 
-REPETICIONES = 5     # cada búsqueda se repite y se promedia (los tiempos tan chicos varían mucho)
+REPETICIONES = 5
 
 
 def medir(funcion, *args):
     t0 = time.perf_counter()
     for _ in range(REPETICIONES):
         r = funcion(*args)
-    return r, (time.perf_counter() - t0) / REPETICIONES * 1000   # ms
+    return r, (time.perf_counter() - t0) / REPETICIONES * 1000
 
 
 def main():

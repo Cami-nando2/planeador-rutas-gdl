@@ -1,16 +1,7 @@
-"""
-Las 20 ubicaciones de prueba (lat, lon) que se usan en el componente 1 y en el 3.
-
-Se buscan lugares conocidos con el geocodificador de OpenStreetMap y se quedan solo
-los que caen dentro del mapa descargado. Si no se juntan 20, se completa con puntos
-aleatorios dentro del mapa. El resultado se guarda en datos/ubicaciones.csv para que
-SIEMPRE se usen las mismas (y para poder ponerlas en el reporte).
-"""
 import csv
 import os
-import random
 import osmnx as ox
-from base import DATOS, latlon_a_plano, plano_a_latlon
+from base import DATOS, LUGAR, DIST, latlon_a_plano
 
 ARCHIVO = os.path.join(DATOS, 'ubicaciones.csv')
 
@@ -68,15 +59,22 @@ def obtener_ubicaciones(G, n=20, semilla=42):
         else:
             print(f'  (fuera del mapa: {nombre})')
 
-    rnd = random.Random(semilla)
-    xs = [d['x'] for _, d in G.nodes(data=True)]
-    ys = [d['y'] for _, d in G.nodes(data=True)]
-    k = 1
-    while len(lugares) < n:
-        x, y = rnd.uniform(min(xs), max(xs)), rnd.uniform(min(ys), max(ys))
-        lat, lon = plano_a_latlon(G, x, y)
-        lugares.append((f'Punto aleatorio {k}', lat, lon))
-        k += 1
+    if len(lugares) < n:
+        centro = ox.geocode(LUGAR)
+        gdf = ox.features_from_point(centro, tags={'amenity': ['university', 'college', 'marketplace'],
+                                                    'shop': 'mall', 'leisure': 'stadium'}, dist=DIST)
+        gdf = gdf[gdf['name'].notna()].drop_duplicates(subset='name') if 'name' in gdf.columns else gdf.iloc[0:0]
+        ya = {nombre for nombre, _, _ in lugares}
+        for _, fila in gdf.sample(frac=1, random_state=semilla).iterrows():
+            if len(lugares) == n:
+                break
+            c = fila.geometry.centroid
+            if fila['name'] not in ya and _dentro(G, c.y, c.x):
+                lugares.append((fila['name'], c.y, c.x))
+                ya.add(fila['name'])
+
+    if len(lugares) < n:
+        raise RuntimeError(f'Solo se encontraron {len(lugares)} lugares dentro del mapa; agrega más a CANDIDATOS.')
 
     with open(ARCHIVO, 'w', newline='', encoding='utf-8') as f:
         w = csv.writer(f)
