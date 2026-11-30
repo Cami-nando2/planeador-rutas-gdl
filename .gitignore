@@ -9,7 +9,6 @@ venv/
 env/
 
 # Grafo descargado (pesa mucho para GitHub: compártanlo por Drive)
-datos/grafo_proyectado.graphml
 
 # Caché de OSMnx (se crea sola al descargar)
 cache/
