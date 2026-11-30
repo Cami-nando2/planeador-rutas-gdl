@@ -1,0 +1,44 @@
+Corridas: 735 (105 parejas x 7 algoritmos)
+Límite por corrida: 60 s
+
+=== < 1 km ===
+Algoritmo          termina   t mediana      t prom  óptima   exceso  expandidos
+BFS                   100%      1.24ms      2.73ms     43%    10.5%         259
+DFS                   100%    156.89ms    565.40ms      3%  7057.7%        6095
+UCS                   100%      1.52ms      2.46ms    100%     0.0%         276
+IDDFS                 100%      4.78ms      9.59ms     31%    45.1%        1431
+Bidireccional         100%      0.30ms      0.35ms    100%     0.0%         115
+Primero el mejor      100%      0.14ms      0.21ms     51%     6.7%          23
+A*                    100%      0.31ms      0.49ms    100%     0.0%          58
+  µs por vértice (mediana): UCS 5.4, Bidireccional 2.4, A* 5.7
+A* expandió menos vértices que la bidireccional en 33/35 parejas (la bidireccional expandió 2.2 veces más, mediana)
+La bidireccional fue más rápida que A* en 17/35 parejas
+A* con el costo por vértice de la bidireccional: 0.14 ms estimados (mediana)
+
+=== 1-5 km ===
+Algoritmo          termina   t mediana      t prom  óptima   exceso  expandidos
+BFS                   100%     33.78ms     56.39ms     11%    15.4%        4467
+DFS                   100%    579.68ms    621.35ms      0%  4121.7%       12310
+UCS                   100%     51.50ms     59.96ms    100%     0.0%        4222
+IDDFS                 100%    217.69ms    365.14ms      0%    98.5%       65437
+Bidireccional         100%      4.55ms      5.65ms    100%     0.0%        1923
+Primero el mejor      100%      0.50ms      0.65ms      3%    27.0%          78
+A*                    100%      5.31ms      7.54ms    100%     0.0%         674
+  µs por vértice (mediana): UCS 12.0, Bidireccional 2.5, A* 9.4
+A* expandió menos vértices que la bidireccional en 35/35 parejas (la bidireccional expandió 3.1 veces más, mediana)
+La bidireccional fue más rápida que A* en 22/35 parejas
+A* con el costo por vértice de la bidireccional: 1.70 ms estimados (mediana)
+
+=== > 5 km ===
+Algoritmo          termina   t mediana      t prom  óptima   exceso  expandidos
+BFS                   100%    285.82ms    244.52ms      0%    28.2%       19519
+DFS                   100%    625.78ms    621.70ms      0%  2103.7%       13657
+UCS                   100%    309.35ms    284.44ms    100%     0.0%       19440
+IDDFS                  94%   3626.56ms  11951.56ms      0%   145.9%      857641
+Bidireccional         100%     31.18ms     32.27ms    100%     0.0%       11225
+Primero el mejor      100%      1.89ms      2.85ms      0%    27.9%         200
+A*                    100%     44.48ms     81.28ms    100%     0.0%        2745
+  µs por vértice (mediana): UCS 14.7, Bidireccional 2.7, A* 17.5
+A* expandió menos vértices que la bidireccional en 34/35 parejas (la bidireccional expandió 3.5 veces más, mediana)
+La bidireccional fue más rápida que A* en 27/35 parejas
+A* con el costo por vértice de la bidireccional: 7.58 ms estimados (mediana)
