@@ -1,0 +1,21 @@
+ubicacion,hospital_voronoi,metros_ruta,t_ruta_ms,voronoi_igual_linea_recta,hospital_mas_cercano_por_calle,metros_por_calle,coincide,metros_extra
+Tec de Monterrey campus Guadalajara,Sin nombre,2070.8,2.87,sí,Sin nombre,2070.8,sí,0.0
+Basílica de Zapopan,IMSS Clínica Número 53,731.1,0.65,sí,Hospital General de Zapopan (Civil) (Hospitalito),715.7,no,15.4
+Estadio Akron,Clínica Ciudad Granja,2759.8,0.98,sí,Antares Médica,2742.9,no,16.8
+Auditorio Telmex,Cruz Verde de Zapopan,975.1,1.03,sí,Esclerosis Múltiple Jalisco A.C.,864.1,no,111.1
+Plaza Patria,CID - Sucursal San Francisco de Asis,1747.6,1.65,sí,SALME,1329.5,no,418.1
+Galerías Guadalajara,Aloe Home Spa,2233.1,1.6,sí,Aloe Home Spa,2233.1,sí,0.0
+Bosque Los Colomos,DIF Jalisco,3443.7,10.22,sí,CID - Sucursal San Francisco de Asis,1677.8,no,1765.9
+Universidad Panamericana,Clínica Ciudad Granja,619.5,0.75,sí,Clínica Ciudad Granja,619.5,sí,0.0
+Plaza del Sol,Centro de Salud EL ZAPOTE,2493.7,5.59,sí,Centro de Salud EL ZAPOTE,2493.7,sí,0.0
+Glorieta Minerva,Bios Nova,608.8,0.36,sí,Bios Nova,608.8,sí,-0.0
+Centro Magno,Hospital Vallarta,510.4,0.1,sí,Hospital Vallarta,510.4,sí,-0.0
+Arcos Vallarta,Bios Nova,675.8,0.14,sí,Bios Nova,675.8,sí,-0.0
+Expo Guadalajara,Hospital Santa María Chapalita,3133.7,4.52,sí,IMSS Clinica 89,2995.2,no,138.5
+Plaza Universidad,Aloe Home Spa,1901.4,0.75,sí,Aloe Home Spa,1901.4,sí,0.0
+Plaza Galerías Zapopan,Aloe Home Spa,1333.5,0.65,sí,Aloe Home Spa,1333.5,sí,0.0
+Real Center,Centro Integral del Masaje,1244.6,0.41,sí,Orbapie podólogo,1087.0,no,157.7
+Bachillerato De La Universidad Cuauhtemoc Plantel Guadalajara,Clínica Ciudad Granja,4740.4,1.22,sí,Clínica Ciudad Granja,4740.4,sí,0.0
+Estadio de Tenis Metropolitano,Sigue Fisioterapia Efectiva Centro Acuático,74.4,0.05,sí,Sigue Fisioterapia Efectiva Centro Acuático,74.4,sí,0.0
+Universidad Sämann De Jalisco,Sanatorio Guadalajara,531.1,0.49,sí,Sanatorio Guadalajara,531.1,sí,0.0
+Plaza Tepeyac,Centro de Salud EL ZAPOTE,1258.0,1.2,sí,Núcleo Médico Copérnico,1147.6,no,110.4

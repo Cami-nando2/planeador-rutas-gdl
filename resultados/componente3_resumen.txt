@@ -1,0 +1,8 @@
+Planeador usado: rutas.py (A*)
+Hospitales y centros de salud: 62
+Tiempo para construir Voronoi: 0.5066 s
+Ubicaciones evaluadas: 20 (con ruta encontrada: 20)
+Voronoi dio el hospital más cercano en línea recta: 20/20
+El hospital de Voronoi también era el más cercano por calle: 12/20
+Metros extra promedio cuando no coincidió: 341.7
+Tiempo promedio de ruta: 1.76 ms

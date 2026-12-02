@@ -1,0 +1,8 @@
+Vértices en el grafo: 28282
+Tiempo de construcción del árbol KD: 0.0506 s
+Búsquedas: 20 ubicaciones, 5 repeticiones cada una
+Tiempo promedio con árbol KD: 0.0157 ms
+Tiempo promedio exhaustiva: 3.2878 ms
+El árbol KD fue 209.8 veces más rápido
+¿Mismo vértice en todas?: sí
+Búsquedas para amortizar la construcción: 15
