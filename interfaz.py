@@ -17,6 +17,8 @@ class App:
         self.modo = 'Ruta'
         self.algoritmo = ALGORITMO_POR_DEFECTO
         self.origen = None
+        self.ultima_ruta = None          # (origen, destino) para recalcular al cambiar de algoritmo
+        self.ultima_emergencia = None    # (x, y) para recalcular al cambiar de algoritmo
         self.dibujos = []
         self.capa_voronoi = []
 
@@ -54,10 +56,14 @@ class App:
             a.set_visible(not a.get_visible())
         self.fig.canvas.draw_idle()
 
-    def _limpiar(self, _=None):
+    def _borrar_dibujos(self):
         for a in self.dibujos:
             a.remove()
-        self.dibujos, self.origen = [], None
+        self.dibujos = []
+
+    def _limpiar(self, _=None):
+        self._borrar_dibujos()
+        self.origen, self.ultima_ruta, self.ultima_emergencia = None, None, None
         self._mensaje('Clic en el mapa para elegir el ORIGEN.' if self.modo == 'Ruta'
                       else 'Clic donde está la emergencia.')
         self.fig.canvas.draw_idle()
@@ -76,12 +82,22 @@ class App:
         self.info.set_text(texto)
         self.fig.canvas.draw_idle()
 
+    def _mensaje_ya(self, texto):
+        # Dibuja el mensaje de inmediato (draw_idle esperaría a que termine la búsqueda).
+        self.info.set_text(texto)
+        self.fig.canvas.draw()
+        self.fig.canvas.flush_events()
+
     def _cambiar_modo(self, etiqueta):
         self.modo = etiqueta
         self._limpiar()
 
     def _cambiar_algoritmo(self, etiqueta):
         self.algoritmo = etiqueta
+        if self.modo == 'Ruta' and self.ultima_ruta and self.origen is None:
+            self._calcular_ruta(*self.ultima_ruta)
+        elif self.modo == 'Emergencia' and self.ultima_emergencia:
+            self._clic_emergencia(*self.ultima_emergencia)
 
     def _clic(self, ev):
         if ev.inaxes is not self.ax or ev.xdata is None:
@@ -99,22 +115,30 @@ class App:
             self._marcar(nodo, '#2e8b57')
             self._mensaje('Origen listo. Ahora clic en el DESTINO.')
             return
-        self._marcar(nodo, '#c00')
-        self._mensaje(f'Buscando ruta con {self.algoritmo}...')
+        self.ultima_ruta = (self.origen, nodo)
+        self.origen = None
+        self._calcular_ruta(*self.ultima_ruta)
+
+    def _calcular_ruta(self, origen, destino):
+        self._borrar_dibujos()
+        self._marcar(origen, '#2e8b57')
+        self._marcar(destino, '#c00')
+        self._mensaje_ya(f'Buscando ruta con {self.algoritmo}...')
         t0 = time.perf_counter()
-        camino = ruta(self.G, self.origen, nodo, self.algoritmo)
+        camino = ruta(self.G, origen, destino, self.algoritmo)
         t = time.perf_counter() - t0
         if camino:
             self._trazar(camino)
             self._mensaje(f'Algoritmo: {self.algoritmo}\nDistancia: {longitud_ruta(self.G, camino) / 1000:.2f} km\n'
                           f'Vértices en la ruta: {len(camino)}\nTiempo de búsqueda: {t * 1000:.1f} ms\n\n'
-                          f'Clic para un nuevo origen.')
+                          f'Elige otro algoritmo para comparar\no haz clic para un nuevo origen.')
         else:
-            self._mensaje(f'No hay ruta (calles de un solo sentido).\nTiempo: {t * 1000:.1f} ms')
-        self.origen = None
+            self._mensaje(f'No se encontró ruta con {self.algoritmo}.\nTiempo: {t * 1000:.1f} ms')
 
     def _clic_emergencia(self, x, y):
-        self._limpiar()
+        self._borrar_dibujos()
+        self.ultima_emergencia = (x, y)
+        self._mensaje_ya(f'Buscando ruta al hospital con {self.algoritmo}...')
         r = self.srv.emergencia_xy(x, y, self.algoritmo)
         h = self.srv.hospitales[r['indice_hospital']]
         reg = self.srv.regiones[r['indice_hospital']]
